@@ -57,8 +57,8 @@ public class UIHandler : MonoBehaviour {
 		buyMenuLastToggled = DateTime.UtcNow;
 
 		// Create the buttons for the unlock window
-		CreateUnlockPanelButton("Manual", 0, "Improved Gear Ratios", 3.00f, "powerGen", 1.0f, 1.1f);
-		CreateUnlockPanelButton("Manual", 1, "Handcrank Lubricant", 5.00f, "fuelDelta", 1000, 1100, new Transform[] {
+		CreateUnlockPanelButton("Manual", 0, "Improved Gear Ratios", "powerGen", 1.0f, 1.1f);
+		CreateUnlockPanelButton("Manual", 1, "Handcrank Lubricant", "fuelDelta", 1000, 1100, new Transform[] {
 			unlockPanelContent.GetChild(0)
 		});
 
@@ -101,13 +101,12 @@ public class UIHandler : MonoBehaviour {
 	 * tier:           Indicates what tier the upgrade is - higher tier means further to the right in the window, more expensive
 	 *			           and providing better upgrades
 	 * title:          The title displayed at the top of the button
-	 * cost:           The cost of purchasing this upgrade (values will be truncated to 2d.p.)
 	 * modifierTarget: Indicates what specific aspect of the target is being upgraded ("powerGen", "fuelDelta", etc.)
 	 * initValue:      What the value of the target is before being upgraded
 	 * newValue:       What the button will upgrade that value to
 	 * parents:        The button or buttons directly before this one in the upgrade tree structure - leave blank for starting upgrades
 	 */
-	private void CreateUnlockPanelButton(string targetType, int tier, string title, float cost, string modifierTarget, float initValue, float newValue, Transform[] parents = null) {
+	private void CreateUnlockPanelButton(string targetType, int tier, string title, string modifierTarget, float initValue, float newValue, Transform[] parents = null) {
 		List<Transform> existingButtons = new();
 		for (int i = 0; i < unlockPanelContent.childCount; ++i) {
 			existingButtons.Add(unlockPanelContent.GetChild(i));
@@ -115,10 +114,12 @@ public class UIHandler : MonoBehaviour {
 		
 		Vector3 position = new(-750f + (tier * 300), 0f, 0f);
 
+		float cost;
 		float[] yValues;
 		switch (targetType) {
 			default:
 				// Manual generators covered here
+				cost = 1.5f + Mathf.Exp(tier / Mathf.PI);
 				yValues = new float[]{ 310f, 380f, 450f };
 				break;
 		}
