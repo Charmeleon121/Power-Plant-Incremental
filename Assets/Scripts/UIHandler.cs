@@ -17,7 +17,7 @@ public class UIHandler : MonoBehaviour {
 	public TextMeshProUGUI powerStatsText, objNameText, objInfoText, moneyText, moneyDeltaText, fpsText, snapIndicatorText;
 	public GameObject hoverPanel, unlockPanel, pauseMenu, buyMenu, buildKeybindMenu;
 	public Transform unlockPanelContent;
-	public Button powerPoleButton, manualGeneratorButton, woodGeneratorButton;
+	public Button powerPoleButton, conveyorButton, manualGeneratorButton, woodGeneratorButton;
 
 	// Color values
 	private readonly Color lockedButtonColor = new(255f, 170f / 255f, 170f / 255f);
@@ -204,6 +204,12 @@ public class UIHandler : MonoBehaviour {
 		powerPoleButton.onClick.AddListener(() => {
 			player.money -= 2;
 			buildHandler.EnterBuildMode("Power Pole");
+			ToggleBuyMenu();
+		});
+
+		conveyorButton.onClick.AddListener(() => {
+			player.money -= 5;
+			buildHandler.EnterBuildMode("Conveyor Belt");
 			ToggleBuyMenu();
 		});
 

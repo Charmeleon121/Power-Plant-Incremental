@@ -16,7 +16,7 @@ public class BeltHandler : MonoBehaviour {
 	 */
 	private void OnCollisionStay(Collision collision) {
 		if (collision.transform.position.x < endPos && collision.transform.position.x >= startPos - 0.1f && collision.transform.position.y >= 1f) {
-			collision.gameObject.GetComponent<Rigidbody>().linearVelocity = new(4f, 0f, 0f);
+			collision.gameObject.GetComponent<Rigidbody>().linearVelocity = new(4f * Mathf.Sign(endPos - startPos), 0f, 0f);
 		}
 	}
 }

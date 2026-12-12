@@ -3,8 +3,10 @@ using UnityEngine;
 public class BuildHandler : MonoBehaviour {
 	private Player playerScript;
 	
-	private GameObject powerPolePrefab, powerPoleGhostPrefab, manualGeneratorPrefab, manualGeneratorGhostPrefab, woodGeneratorPrefab, woodGeneratorGhostPrefab;
+	private GameObject powerPolePrefab, powerPoleGhostPrefab, conveyorPrefab, conveyorGhostPrefab, manualGeneratorPrefab, manualGeneratorGhostPrefab, woodGeneratorPrefab, woodGeneratorGhostPrefab;
 	private GameObject activeGhost;
+
+	private float ghostFloorLevel;
 	
 	public bool snapEnabled = false;
 
@@ -13,10 +15,14 @@ public class BuildHandler : MonoBehaviour {
 
 		powerPolePrefab = Resources.Load<GameObject>("Prefabs/Power Pole");
 		powerPoleGhostPrefab = Resources.Load<GameObject>("Prefabs/Power Pole Ghost");
+		conveyorPrefab = Resources.Load<GameObject>("Prefabs/Straight Belt");
+		conveyorGhostPrefab = Resources.Load<GameObject>("Prefabs/Straight Belt Ghost");
 		manualGeneratorPrefab = Resources.Load<GameObject>("Prefabs/Manual Generator");
 		manualGeneratorGhostPrefab = Resources.Load<GameObject>("Prefabs/Manual Generator Ghost");
 		
 		activeGhost = null;
+
+		ghostFloorLevel = 0f;
 	}
 
 	/*
@@ -25,12 +31,7 @@ public class BuildHandler : MonoBehaviour {
 	void Update() {
 		if (activeGhost != null && playerScript.lookAndMoveActive) {
 			Vector3 playerLookPos = playerScript.GetLookCoords();
-
-			if (activeGhost.name.Contains("Power Pole")) {
-				playerLookPos.y = 0.25f;
-			} else if (activeGhost.name.Contains("Manual Generator")) {
-				playerLookPos.y = 1.198f;
-			}
+			playerLookPos.y = ghostFloorLevel;
 			
 			if (snapEnabled) {
 				playerLookPos.x = Mathf.RoundToInt(playerLookPos.x);
@@ -52,14 +53,16 @@ public class BuildHandler : MonoBehaviour {
 
 		switch (type) {
 			case "Power Pole":
-				playerLookPos.y = 0.25f;
+				ghostFloorLevel = 0.25f;
 				activeGhost = Instantiate(powerPoleGhostPrefab, playerLookPos, Quaternion.Euler(0f, 0f, 0f));
-				activeGhost.tag = "Ghost";
+				break;
+			case "Conveyor Belt":
+				ghostFloorLevel = 0.5f;
+				activeGhost = Instantiate(conveyorGhostPrefab, playerLookPos, Quaternion.Euler(-90f, 0f, 0f));
 				break;
 			case "Manual Generator":
-				playerLookPos.y = 1.198f;
+				ghostFloorLevel = 1.198f;
 				activeGhost = Instantiate(manualGeneratorGhostPrefab, playerLookPos, Quaternion.Euler(0f, 0f, 0f));
-				activeGhost.tag = "Ghost";
 				break;
 		}
 	}
@@ -72,6 +75,8 @@ public class BuildHandler : MonoBehaviour {
 
 		if (activeGhost.name.Contains("Power Pole")) {
 			targetPrefab = powerPolePrefab;
+		} else if (activeGhost.name.Contains("Straight Belt")) {
+			targetPrefab = conveyorPrefab;
 		} else if (activeGhost.name.Contains("Manual Generator")) {
 			targetPrefab = manualGeneratorPrefab;
 		}
