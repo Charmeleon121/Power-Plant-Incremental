@@ -209,7 +209,7 @@ public class UIHandler : MonoBehaviour {
 
 		conveyorButton.onClick.AddListener(() => {
 			player.money -= 5;
-			buildHandler.EnterBuildMode("Conveyor Belt");
+			buildHandler.EnterBuildMode("Straight Belt");
 			ToggleBuyMenu();
 		});
 
@@ -419,6 +419,13 @@ public class UIHandler : MonoBehaviour {
 	 */
 	public void ToggleSnapToGridIndicator() {
 		snapIndicatorText.gameObject.SetActive(!snapIndicatorText.gameObject.activeSelf);
+	}
+
+	/*
+	 * Return whether any of the windows are currently open
+	 */
+	public bool WindowsOpen() {
+		return unlockPanel.activeSelf || buyMenu.activeSelf || pauseMenu.activeSelf;
 	}
 	
 	/*

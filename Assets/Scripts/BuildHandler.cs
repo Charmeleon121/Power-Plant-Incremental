@@ -48,7 +48,6 @@ public class BuildHandler : MonoBehaviour {
 	 */
 	public void EnterBuildMode(string type) {
 		playerScript.inBuildMode = true;
-		
 		Vector3 playerLookPos = playerScript.GetLookCoords();
 
 		switch (type) {
@@ -56,7 +55,7 @@ public class BuildHandler : MonoBehaviour {
 				ghostFloorLevel = 0.25f;
 				activeGhost = Instantiate(powerPoleGhostPrefab, playerLookPos, Quaternion.Euler(0f, 0f, 0f));
 				break;
-			case "Conveyor Belt":
+			case "Straight Belt":
 				ghostFloorLevel = 0.5f;
 				activeGhost = Instantiate(conveyorGhostPrefab, playerLookPos, Quaternion.Euler(-90f, 0f, 0f));
 				break;
@@ -71,22 +70,41 @@ public class BuildHandler : MonoBehaviour {
 	 * Replace an existing ghost object with its constructed counterpart
 	 */
 	public void Build() {
-		GameObject targetPrefab = null;
+		if (activeGhost != null) {
+			GameObject targetPrefab = null;
 
-		if (activeGhost.name.Contains("Power Pole")) {
-			targetPrefab = powerPolePrefab;
-		} else if (activeGhost.name.Contains("Straight Belt")) {
-			targetPrefab = conveyorPrefab;
-		} else if (activeGhost.name.Contains("Manual Generator")) {
-			targetPrefab = manualGeneratorPrefab;
+			if (activeGhost.name.Contains("Power Pole")) {
+				targetPrefab = powerPolePrefab;
+			} else if (activeGhost.name.Contains("Straight Belt")) {
+				targetPrefab = conveyorPrefab;
+			} else if (activeGhost.name.Contains("Manual Generator")) {
+				targetPrefab = manualGeneratorPrefab;
+			}
+
+			if (targetPrefab != null) {
+				Instantiate(targetPrefab, activeGhost.transform.position, activeGhost.transform.rotation);
+
+				playerScript.inBuildMode = false;
+				Destroy(activeGhost);
+				activeGhost = null;
+			}
 		}
+	}
 
-		if (targetPrefab != null) {
-			Instantiate(targetPrefab, activeGhost.transform.position, activeGhost.transform.rotation);
-
-			playerScript.inBuildMode = false;
-			Destroy(activeGhost);
-			activeGhost = null;
+	/*
+	 * Pick up a placed object by deleting it and, if it was infrastructure, creating a new ghost object
+	 * Also handles dropping/placing the item
+	 */
+	public void PickUp(GameObject targetObject) {
+		if (targetObject.CompareTag("Item")) {
+			if (activeGhost == null) {
+				activeGhost = targetObject;
+			} else {
+				activeGhost = null;
+			}
+		} else {
+			EnterBuildMode(targetObject.name.Replace("(Clone)", ""));
+			Destroy(targetObject);
 		}
 	}
 	

@@ -6,6 +6,7 @@ TagManager:
   tags:
   - Generator
   - Ghost
+  - Item
   layers:
   - Default
   - TransparentFX

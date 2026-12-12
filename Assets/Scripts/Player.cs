@@ -10,7 +10,7 @@ public class Player : MonoBehaviour {
 
 	// Input actions
 	private InputSystem_Actions keybinds;
-	private InputAction useAction, moveAction, lookAction, unlockMenuAction, pauseMenuAction, buyMenuAction, clickAction, rotateLeftAction, rotateRightAction, gridSnapAction;
+	private InputAction interactAction, moveAction, lookAction, unlockMenuAction, pauseMenuAction, buyMenuAction, clickAction, rotateLeftAction, rotateRightAction, gridSnapAction;
 
 	// Variables relating to player movement
 	private Rigidbody rb;
@@ -18,9 +18,12 @@ public class Player : MonoBehaviour {
 	private readonly float lookSpeed = 10f;
 	public bool lookAndMoveActive, inBuildMode;
 
-	// Player inventory and monehy
+	// Player inventory and money
 	public float money = 0f;
 	public float moneyMult = 1f;
+
+	// The last time the player clicked something
+	private DateTime playerLastClicked;
 
 	/*
 	 * Initialize keybinds on Awake
@@ -41,7 +44,7 @@ public class Player : MonoBehaviour {
 		uiHandler = eventSystem.GetComponent<UIHandler>();
 		buildHandler = eventSystem.GetComponent<BuildHandler>();
 
-		useAction = InputSystem.actions.FindAction("Player/Use");
+		interactAction = InputSystem.actions.FindAction("Player/Interact");
 		moveAction = InputSystem.actions.FindAction("Player/Move");
 		lookAction = InputSystem.actions.FindAction("Player/Look");
 		unlockMenuAction = InputSystem.actions.FindAction("Player/Unlock Menu");
@@ -55,6 +58,8 @@ public class Player : MonoBehaviour {
 		rb = GetComponent<Rigidbody>();
 		lookAndMoveActive = true;
 		inBuildMode = false;
+
+		playerLastClicked = DateTime.UtcNow;
 	}
 
 	/*
@@ -78,8 +83,9 @@ public class Player : MonoBehaviour {
 			}
 
 			if (inBuildMode) {
-				if (clickAction.triggered) {
+				if (clickAction.triggered && DateTime.UtcNow.Subtract(playerLastClicked).TotalMilliseconds >= 150) {
 					buildHandler.Build();
+					playerLastClicked = DateTime.UtcNow;
 				} else if ((buildHandler.snapEnabled && rotateLeftAction.triggered) || (!buildHandler.snapEnabled && rotateLeftAction.IsPressed())) {
 					buildHandler.Rotate(1);
 				} else if ((buildHandler.snapEnabled && rotateRightAction.triggered) || (!buildHandler.snapEnabled && rotateRightAction.IsPressed())) {
@@ -102,9 +108,10 @@ public class Player : MonoBehaviour {
 
 			// Forcibly close everything
 			if (pauseMenuAction.triggered) {
-				uiHandler.TogglePauseMenu(true);
+				inBuildMode = false;
 				uiHandler.ToggleUnlockPanel(true);
 				uiHandler.ToggleBuyMenu(true);
+				uiHandler.TogglePauseMenu(true);
 			}
 		}
 	}
@@ -141,8 +148,9 @@ public class Player : MonoBehaviour {
 
 		// Obtain the target GameObject, and set the hover text to display information
 		if (Physics.Raycast(Camera.main.transform.position, Camera.main.transform.TransformDirection(Vector3.forward), out RaycastHit hit, 3f)) {
+			target = hit.collider.gameObject;
+
 			if (hit.collider.CompareTag("Generator")) {
-				target = hit.collider.gameObject;
 				psScript = target.GetComponent<PowerSupplier>();
 
 				string activeState;
@@ -161,9 +169,10 @@ public class Player : MonoBehaviour {
 			uiHandler.ToggleHoverPanel(false);
 		}
 
-		if (useAction.IsPressed() && target != null) {
+		// Handle interacting with a generator (turning it on/off)
+		if (interactAction.IsPressed() && target != null) {
 			if (target.CompareTag("Generator")) {
-				// Prevent the click from registering multiple times in one go by enforcing a time delay between clicks
+				// Prevent the interaction from registering multiple times in one go by enforcing a time delay between clicks
 				double delta = DateTime.UtcNow.Subtract(psScript.lastClicked).TotalMilliseconds;
 				
 				if (delta >= 150) {
@@ -176,6 +185,12 @@ public class Player : MonoBehaviour {
 					psScript.lastClicked = DateTime.UtcNow;
 				}
 			}
+		}
+
+		// Handle picking objects up
+		if (clickAction.IsPressed() && target != null && DateTime.UtcNow.Subtract(playerLastClicked).TotalMilliseconds >= 150) {
+			buildHandler.PickUp(target);
+			playerLastClicked = DateTime.UtcNow;
 		}
 	}
 
