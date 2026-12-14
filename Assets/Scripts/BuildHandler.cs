@@ -4,7 +4,7 @@ public class BuildHandler : MonoBehaviour {
 	private Player playerScript;
 	
 	private GameObject powerPolePrefab, powerPoleGhostPrefab, conveyorPrefab, conveyorGhostPrefab, manualGeneratorPrefab, manualGeneratorGhostPrefab, woodGeneratorPrefab, woodGeneratorGhostPrefab;
-	private GameObject activeGhost;
+	private GameObject heldObject;
 
 	private float ghostFloorLevel;
 	
@@ -20,25 +20,32 @@ public class BuildHandler : MonoBehaviour {
 		manualGeneratorPrefab = Resources.Load<GameObject>("Prefabs/Manual Generator");
 		manualGeneratorGhostPrefab = Resources.Load<GameObject>("Prefabs/Manual Generator Ghost");
 		
-		activeGhost = null;
+		heldObject = null;
 
 		ghostFloorLevel = 0f;
 	}
 
 	/*
-	 * Every frame, if a ghost object currently exists, keep it locked to where the player is looking
+	 * Every frame, handle the position of the currently held item or ghost object
 	 */
 	void Update() {
-		if (activeGhost != null && playerScript.lookAndMoveActive) {
+		if (heldObject != null && playerScript.lookAndMoveActive) {
 			Vector3 playerLookPos = playerScript.GetLookCoords();
-			playerLookPos.y = ghostFloorLevel;
+
+			if (ghostFloorLevel > 0) {
+				// Make sure the active ghost is locked to appropriate ground level
+				playerLookPos.y = ghostFloorLevel;
+			} else {
+				// The item isn't locked to any y-level, but can't go below ground level
+				playerLookPos.y = Mathf.Max(heldObject.transform.lossyScale.y / 2f, playerLookPos.y);
+			}
 			
 			if (snapEnabled) {
 				playerLookPos.x = Mathf.RoundToInt(playerLookPos.x);
 				playerLookPos.z = Mathf.RoundToInt(playerLookPos.z);
 			}
 			
-			activeGhost.transform.position = playerLookPos;
+			heldObject.transform.position = playerLookPos;
 		}
 	}
 
@@ -53,15 +60,15 @@ public class BuildHandler : MonoBehaviour {
 		switch (type) {
 			case "Power Pole":
 				ghostFloorLevel = 0.25f;
-				activeGhost = Instantiate(powerPoleGhostPrefab, playerLookPos, Quaternion.Euler(0f, 0f, 0f));
+				heldObject = Instantiate(powerPoleGhostPrefab, playerLookPos, Quaternion.Euler(0f, 0f, 0f));
 				break;
 			case "Straight Belt":
 				ghostFloorLevel = 0.5f;
-				activeGhost = Instantiate(conveyorGhostPrefab, playerLookPos, Quaternion.Euler(-90f, 0f, 0f));
+				heldObject = Instantiate(conveyorGhostPrefab, playerLookPos, Quaternion.Euler(-90f, 0f, 0f));
 				break;
 			case "Manual Generator":
 				ghostFloorLevel = 1.198f;
-				activeGhost = Instantiate(manualGeneratorGhostPrefab, playerLookPos, Quaternion.Euler(0f, 0f, 0f));
+				heldObject = Instantiate(manualGeneratorGhostPrefab, playerLookPos, Quaternion.Euler(0f, 0f, 0f));
 				break;
 		}
 	}
@@ -70,23 +77,23 @@ public class BuildHandler : MonoBehaviour {
 	 * Replace an existing ghost object with its constructed counterpart
 	 */
 	public void Build() {
-		if (activeGhost != null) {
+		if (heldObject != null) {
 			GameObject targetPrefab = null;
 
-			if (activeGhost.name.Contains("Power Pole")) {
+			if (heldObject.name.Contains("Power Pole")) {
 				targetPrefab = powerPolePrefab;
-			} else if (activeGhost.name.Contains("Straight Belt")) {
+			} else if (heldObject.name.Contains("Straight Belt")) {
 				targetPrefab = conveyorPrefab;
-			} else if (activeGhost.name.Contains("Manual Generator")) {
+			} else if (heldObject.name.Contains("Manual Generator")) {
 				targetPrefab = manualGeneratorPrefab;
 			}
 
 			if (targetPrefab != null) {
-				Instantiate(targetPrefab, activeGhost.transform.position, activeGhost.transform.rotation);
+				Instantiate(targetPrefab, heldObject.transform.position, heldObject.transform.rotation);
 
 				playerScript.inBuildMode = false;
-				Destroy(activeGhost);
-				activeGhost = null;
+				Destroy(heldObject);
+				heldObject = null;
 			}
 		}
 	}
@@ -96,15 +103,26 @@ public class BuildHandler : MonoBehaviour {
 	 * Also handles dropping/placing the item
 	 */
 	public void PickUp(GameObject targetObject) {
-		if (targetObject.CompareTag("Item")) {
-			if (activeGhost == null) {
-				activeGhost = targetObject;
-			} else {
-				activeGhost = null;
-			}
-		} else {
-			EnterBuildMode(targetObject.name.Replace("(Clone)", ""));
-			Destroy(targetObject);
+		switch (targetObject.tag) {
+			case "Generator":
+			case "Power Pole":
+			case "Belt":
+				EnterBuildMode(targetObject.name.Replace("(Clone)", ""));
+				Destroy(targetObject);
+
+				break;
+			default:
+				// Toggling build mode when picking up an item allows the player to still see the build controls display
+				playerScript.inBuildMode = heldObject == null;
+
+				if (playerScript.inBuildMode) {
+					heldObject = targetObject;
+					ghostFloorLevel = -1;
+				} else {
+					heldObject = null;
+				}
+
+				break;
 		}
 	}
 	
@@ -112,12 +130,12 @@ public class BuildHandler : MonoBehaviour {
 	 * Rotate the ghost object
 	 */
 	public void Rotate(int amount) {
-		if (activeGhost != null) {
-			float xRot = activeGhost.transform.rotation.eulerAngles.x;
-			float yRot = activeGhost.transform.rotation.eulerAngles.y;
-			float zRot = activeGhost.transform.rotation.eulerAngles.z;
+		if (heldObject != null) {
+			float xRot = heldObject.transform.rotation.eulerAngles.x;
+			float yRot = heldObject.transform.rotation.eulerAngles.y;
+			float zRot = heldObject.transform.rotation.eulerAngles.z;
 			
-			activeGhost.transform.rotation = Quaternion.Euler(
+			heldObject.transform.rotation = Quaternion.Euler(
 				xRot,
 				yRot + amount,
 				zRot
@@ -129,6 +147,6 @@ public class BuildHandler : MonoBehaviour {
 	 * Get the current active ghost object
 	 */
 	public GameObject GetGhostObject() {
-		return activeGhost;
+		return heldObject;
 	}
 }

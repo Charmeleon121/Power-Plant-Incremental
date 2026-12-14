@@ -7,6 +7,8 @@ TagManager:
   - Generator
   - Ghost
   - Item
+  - Power Pole
+  - Belt
   layers:
   - Default
   - TransparentFX
