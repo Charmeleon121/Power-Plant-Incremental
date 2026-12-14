@@ -1,22 +1,23 @@
 using UnityEngine;
 
 public class BeltHandler : MonoBehaviour {
-	private float startPos, endPos;
+	private Vector3 startPos, endPos;
 
 	/*
 	 * Define the start and end position based on world position
 	 */
 	void Awake() {
-		startPos = transform.position.x - 1f;
-		endPos = transform.position.x + 1f;
+		startPos = transform.position + transform.right;
+		endPos = transform.position - transform.right;
 	}
 
 	/*
 	 * While an object is on top of the belt, ensure it's moving towards the end
 	 */
 	private void OnCollisionStay(Collision collision) {
-		if (collision.transform.position.x < endPos && collision.transform.position.x >= startPos - 0.1f && collision.transform.position.y >= 1f) {
-			collision.gameObject.GetComponent<Rigidbody>().linearVelocity = new(3f * Mathf.Sign(endPos - startPos), 0f, 0f);
+		Vector3 position = collision.transform.position;
+		if (Vector3.Distance(position, startPos) >= -0.1f && Vector3.Distance(position, endPos) > 0f && position[1] >= 1f) {
+			collision.gameObject.GetComponent<Rigidbody>().linearVelocity = transform.right * 1.5f;
 		}
 	}
 }
