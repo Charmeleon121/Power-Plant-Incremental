@@ -40,11 +40,6 @@ public class BuildHandler : MonoBehaviour {
 				playerLookPos.y = Mathf.Max(heldObject.transform.lossyScale.y / 2f, playerLookPos.y);
 			}
 			
-			if (snapEnabled) {
-				playerLookPos.x = Mathf.RoundToInt(playerLookPos.x);
-				playerLookPos.z = Mathf.RoundToInt(playerLookPos.z);
-			}
-			
 			heldObject.transform.position = playerLookPos;
 		}
 	}

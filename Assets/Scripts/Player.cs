@@ -154,9 +154,10 @@ public class Player : MonoBehaviour {
 		PowerSupplier psScript = null;
 
 		// Obtain the target GameObject, and set the hover text to display information
-		if (Physics.Raycast(Camera.main.transform.position, Camera.main.transform.TransformDirection(Vector3.forward), out RaycastHit hit, 3f)) {
-			// Don't allow the player to click on any ghosts
-			if (!hit.collider.CompareTag("Ghost")) {
+		int layer = 1 << LayerMask.NameToLayer("Default");
+		if (Physics.Raycast(Camera.main.transform.position, Camera.main.transform.TransformDirection(Vector3.forward), out RaycastHit hit, 3f, layer, QueryTriggerInteraction.Ignore)) {
+			// Don't allow the player to click on any ghosts or trigger colliders
+			if (!hit.collider.CompareTag("Ghost") && !hit.collider.isTrigger) {
 				target = hit.collider.gameObject;
 			}
 

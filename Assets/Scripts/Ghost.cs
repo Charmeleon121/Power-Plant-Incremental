@@ -43,19 +43,23 @@ public class Ghost : MonoBehaviour {
 
 	/*
 	 * Ensure that the ghost object looks and acts as though it cannot be placed if it's
-	 * currently intersecting a collider
+	 * currently intersecting a collider (not including trigger colliders)
 	 */
 	void OnTriggerStay(Collider collider) {
-		isPlaceable = false;
-		ApplyMaterial(invalidGhostMaterial);
+		if (!collider.isTrigger) {
+			isPlaceable = false;
+			ApplyMaterial(invalidGhostMaterial);
+		}
 	}
 
 	/*
 	 * Ensure that the ghost object looks and acts as though it can be placed when it's
-	 * not intersecting with any other colliders
+	 * not intersecting with any other colliders (not including trigger colliders)
 	 */
 	void OnTriggerExit(Collider collider) {
-		isPlaceable = true;
-		ApplyMaterial(ghostMaterial);
+		if (!collider.isTrigger) {
+			isPlaceable = true;
+			ApplyMaterial(ghostMaterial);
+		}
 	}
 }
