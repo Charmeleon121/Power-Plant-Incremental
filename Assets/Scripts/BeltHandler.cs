@@ -7,8 +7,8 @@ public class BeltHandler : MonoBehaviour {
 	 * Define the start and end position based on world position
 	 */
 	void Awake() {
-		startPos = transform.position + transform.right;
-		endPos = transform.position - transform.right;
+		startPos = transform.position - transform.forward;
+		endPos = transform.position + transform.forward;
 	}
 
 	/*
@@ -17,7 +17,7 @@ public class BeltHandler : MonoBehaviour {
 	private void OnCollisionStay(Collision collision) {
 		Vector3 position = collision.transform.position;
 		if (Vector3.Distance(position, startPos) >= -0.1f && Vector3.Distance(position, endPos) > 0f && position[1] >= 1f) {
-			collision.gameObject.GetComponent<Rigidbody>().linearVelocity = transform.right * 1.5f;
+			collision.gameObject.GetComponent<Rigidbody>().linearVelocity = transform.forward * -1.5f;
 		}
 	}
 }

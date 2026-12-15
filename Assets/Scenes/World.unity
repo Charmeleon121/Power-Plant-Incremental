@@ -4329,6 +4329,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d7c2e82869fe32489c749e2be29ad28, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BuildHandler
+  heldObject: {fileID: 0}
   snapEnabled: 0
 --- !u!1 &1405278161
 GameObject:

@@ -169,8 +169,8 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -1444460858095362738, guid: ef93895ad26c2e94db3843fef3b5365b, type: 3}
-  - {fileID: -4973734387028869240, guid: ef93895ad26c2e94db3843fef3b5365b, type: 3}
+  - {fileID: 2100000, guid: 384c7cc7e7f16ca4898060e459d5baa1, type: 2}
+  - {fileID: 2100000, guid: 36577cbe7111c3544b7bf03ff02ee455, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -260,8 +260,8 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -1444460858095362738, guid: ef93895ad26c2e94db3843fef3b5365b, type: 3}
-  - {fileID: 9219180724257492359, guid: ef93895ad26c2e94db3843fef3b5365b, type: 3}
+  - {fileID: 2100000, guid: 384c7cc7e7f16ca4898060e459d5baa1, type: 2}
+  - {fileID: 2100000, guid: fc1031703cc012f45b274fe1894a05bd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

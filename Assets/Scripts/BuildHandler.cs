@@ -53,22 +53,30 @@ public class BuildHandler : MonoBehaviour {
 	 * Enter build mode by spawning in a ghost version of the bought object to allow the player
 	 * to place it
 	 */
-	public void EnterBuildMode(string type) {
+	public void EnterBuildMode(string type, Quaternion existingRotation = default) {
 		playerScript.inBuildMode = true;
 		Vector3 playerLookPos = playerScript.GetLookCoords();
+
+		Quaternion newRotation;
+		if (existingRotation == default) {
+			newRotation = Quaternion.Euler(0f, 0f, 0f);
+		} else {
+			newRotation = existingRotation;
+		}
 
 		switch (type) {
 			case "Power Pole":
 				ghostFloorLevel = 0.25f;
-				heldObject = Instantiate(powerPoleGhostPrefab, playerLookPos, Quaternion.Euler(0f, 0f, 0f));
+				heldObject = Instantiate(powerPoleGhostPrefab, playerLookPos, newRotation);
 				break;
 			case "Straight Belt":
 				ghostFloorLevel = 0.5f;
-				heldObject = Instantiate(conveyorGhostPrefab, playerLookPos, Quaternion.Euler(-90f, 0f, 0f));
+				heldObject = Instantiate(conveyorGhostPrefab, playerLookPos, newRotation);
 				break;
+
 			case "Manual Generator":
 				ghostFloorLevel = 1.198f;
-				heldObject = Instantiate(manualGeneratorGhostPrefab, playerLookPos, Quaternion.Euler(0f, 0f, 0f));
+				heldObject = Instantiate(manualGeneratorGhostPrefab, playerLookPos, newRotation);
 				break;
 		}
 	}
@@ -77,7 +85,7 @@ public class BuildHandler : MonoBehaviour {
 	 * Replace an existing ghost object with its constructed counterpart
 	 */
 	public void Build() {
-		if (heldObject != null) {
+		if (heldObject != null && heldObject.CompareTag("Ghost")) {
 			if (heldObject.GetComponent<Ghost>().isPlaceable) {
 				GameObject targetPrefab = null;
 
@@ -109,7 +117,7 @@ public class BuildHandler : MonoBehaviour {
 			case "Generator":
 			case "Power Pole":
 			case "Belt":
-				EnterBuildMode(targetObject.name.Replace("(Clone)", ""));
+				EnterBuildMode(targetObject.name.Replace("(Clone)", ""), targetObject.transform.rotation);
 				Destroy(targetObject);
 
 				break;
