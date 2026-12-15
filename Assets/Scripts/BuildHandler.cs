@@ -2,9 +2,9 @@ using UnityEngine;
 
 public class BuildHandler : MonoBehaviour {
 	private Player playerScript;
-	
+
 	private GameObject powerPolePrefab, powerPoleGhostPrefab, conveyorPrefab, conveyorGhostPrefab, manualGeneratorPrefab, manualGeneratorGhostPrefab, woodGeneratorPrefab, woodGeneratorGhostPrefab;
-	private GameObject heldObject;
+	public GameObject heldObject;
 
 	private float ghostFloorLevel;
 	
@@ -78,22 +78,24 @@ public class BuildHandler : MonoBehaviour {
 	 */
 	public void Build() {
 		if (heldObject != null) {
-			GameObject targetPrefab = null;
+			if (heldObject.GetComponent<Ghost>().isPlaceable) {
+				GameObject targetPrefab = null;
 
-			if (heldObject.name.Contains("Power Pole")) {
-				targetPrefab = powerPolePrefab;
-			} else if (heldObject.name.Contains("Straight Belt")) {
-				targetPrefab = conveyorPrefab;
-			} else if (heldObject.name.Contains("Manual Generator")) {
-				targetPrefab = manualGeneratorPrefab;
-			}
+				if (heldObject.name.Contains("Power Pole")) {
+					targetPrefab = powerPolePrefab;
+				} else if (heldObject.name.Contains("Straight Belt")) {
+					targetPrefab = conveyorPrefab;
+				} else if (heldObject.name.Contains("Manual Generator")) {
+					targetPrefab = manualGeneratorPrefab;
+				}
 
-			if (targetPrefab != null) {
-				Instantiate(targetPrefab, heldObject.transform.position, heldObject.transform.rotation);
+				if (targetPrefab != null) {
+					Instantiate(targetPrefab, heldObject.transform.position, heldObject.transform.rotation);
 
-				playerScript.inBuildMode = false;
-				Destroy(heldObject);
-				heldObject = null;
+					playerScript.inBuildMode = false;
+					Destroy(heldObject);
+					heldObject = null;
+				}
 			}
 		}
 	}
@@ -111,7 +113,7 @@ public class BuildHandler : MonoBehaviour {
 				Destroy(targetObject);
 
 				break;
-			default:
+			case "Item":
 				// Toggling build mode when picking up an item allows the player to still see the build controls display
 				playerScript.inBuildMode = heldObject == null;
 

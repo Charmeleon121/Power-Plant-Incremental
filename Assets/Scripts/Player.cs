@@ -109,6 +109,13 @@ public class Player : MonoBehaviour {
 			// Forcibly close everything
 			if (pauseMenuAction.triggered) {
 				inBuildMode = false;
+
+				if (buildHandler.heldObject != null && buildHandler.heldObject.CompareTag("Ghost")) {
+					Destroy(buildHandler.heldObject);
+				}
+
+				buildHandler.heldObject = null;
+
 				uiHandler.ToggleUnlockPanel(true);
 				uiHandler.ToggleBuyMenu(true);
 				uiHandler.TogglePauseMenu(true);
@@ -148,7 +155,10 @@ public class Player : MonoBehaviour {
 
 		// Obtain the target GameObject, and set the hover text to display information
 		if (Physics.Raycast(Camera.main.transform.position, Camera.main.transform.TransformDirection(Vector3.forward), out RaycastHit hit, 3f)) {
-			target = hit.collider.gameObject;
+			// Don't allow the player to click on any ghosts
+			if (!hit.collider.CompareTag("Ghost")) {
+				target = hit.collider.gameObject;
+			}
 
 			if (hit.collider.CompareTag("Generator")) {
 				psScript = target.GetComponent<PowerSupplier>();
