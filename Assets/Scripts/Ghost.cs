@@ -45,11 +45,6 @@ public class Ghost : MonoBehaviour {
 	 * Ensure that the ghost object looks and acts as though it cannot be placed if it's
 	 * currently intersecting a collider
 	 */
-	//void OnTriggerEnter(Collider collider) {
-	//	isPlaceable = false;
-	//	ApplyMaterial(invalidGhostMaterial);
-	//}
-
 	void OnTriggerStay(Collider collider) {
 		isPlaceable = false;
 		ApplyMaterial(invalidGhostMaterial);
