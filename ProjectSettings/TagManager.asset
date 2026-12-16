@@ -9,6 +9,7 @@ TagManager:
   - Item
   - Power Pole
   - Belt
+  - Collector
   layers:
   - Default
   - TransparentFX

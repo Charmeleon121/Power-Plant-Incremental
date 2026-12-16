@@ -3,24 +3,89 @@ using System.Linq;
 using UnityEngine;
 
 public class Pole : MonoBehaviour {
-	public bool isConnected; // TODO: Modify this value based on whether or not the pole is connected directly (or through other poles) to the power collector
-							 //		  Only poles where isConnected = true can transmit their local generators' power
+	public bool isConnected;
 	public List<GameObject> generatorsInRange;
-	public List<GameObject> connectedPoles;
+	private GameObject connectedTo;
 
-	private SphereCollider triggerCollider;
+	public SphereCollider triggerCollider;
+	private LineRenderer powerLine;
+	
+	private Material powerLineMat, powerLineActiveMat;
 
 	void Awake() {
 		generatorsInRange = new();
-		connectedPoles = new();
 
 		triggerCollider = GetComponent<SphereCollider>();
+	}
+	
+	void Start() {
+		powerLine = gameObject.AddComponent<LineRenderer>();
+		powerLineMat = Resources.Load<Material>("Materials/Power Line");
+		powerLineActiveMat = Resources.Load<Material>("Materials/Active Power Line");
+		
+		Vector3 pos = transform.position;
+		pos.y += 3.9f;
+		
+		powerLine.material = powerLineMat;
+		powerLine.SetPosition(0, pos);
+		powerLine.SetPosition(1, pos);
+		powerLine.startWidth = 0.01f;
+		powerLine.endWidth = 0.01f;
+		
+		DrawPowerLine();
 	}
 
 	
 	void Update() {
 		UpdateGeneratorList();
-		DrawPowerLine();
+		
+		// If the pole connected to this one is gone, redraw the line
+		if (connectedTo == null) {
+			DrawPowerLine();
+		} else {
+			isConnected = connectedTo.GetComponent<Pole>().isConnected;
+		}
+		
+		if (isConnected) {
+			powerLine.material = powerLineActiveMat;
+		} else {
+			powerLine.material = powerLineMat;
+		}
+	}
+	
+	/*
+	 * Draw a power line between the top of this power pole and the nearest other pole
+	 */
+	private void DrawPowerLine() {
+		GameObject collector = GameObject.Find("Power Collector");
+		
+		List<GameObject> powerPoles = GameObject.FindGameObjectsWithTag("Power Pole").ToList();
+		powerPoles.Remove(gameObject);
+		
+		Vector3 pos;
+		if (Vector3.Distance(transform.position, collector.transform.position) <= collector.GetComponent<Pole>().triggerCollider.radius * 2f) {
+			pos = collector.transform.position;
+			connectedTo = collector;
+			isConnected = true;
+		} else {
+			GameObject closest = gameObject;
+			float minDist = 10000f;
+			
+			foreach (GameObject pole in powerPoles) {
+				float dist = Vector3.Distance(transform.position, pole.transform.position);
+				
+				if (dist <= minDist && dist <= (triggerCollider.radius + pole.GetComponent<Pole>().triggerCollider.radius) * 2f) {
+					minDist = dist;
+					closest = pole;
+				}
+			}
+			
+			pos = closest.transform.position;
+			connectedTo = closest;
+		}
+		
+		pos.y += 3.9f;
+		powerLine.SetPosition(1, pos);
 	}
 
 	/*
@@ -42,46 +107,6 @@ public class Pole : MonoBehaviour {
 				generatorsInRange.Remove(generatorsInRange[i]);
 				i -= 1;
 				genCount -= 1;
-			}
-		}
-	}
-
-	/*
-	 * Draw the power line between this pole and neighbouring ones if they're close enough
-	 */
-	private void DrawPowerLine() {
-		// Obtain a list of all the power poles, then remove this one
-		List<GameObject> powerPoles = GameObject.FindGameObjectsWithTag("Power Pole").ToList();
-		powerPoles.Remove(gameObject);
-
-		/*
-		 * ! TODO: Currently only works between two poles, need to fix !
-		 * 
-		 * Cannot add multiple LineRenderers to a pole, probably need to have an independent script which draws one
-		 * big LineRenderer between all poles within range instead of doing it like this?
-		 */
-
-		// Draw lines between the poles, excluding already connected ones to prevent duplicate lines being spammed
-		LineRenderer powerLine;
-		foreach (GameObject pole in powerPoles) {
-			if (!connectedPoles.Contains(pole) && !pole.GetComponent<Pole>().connectedPoles.Contains(gameObject)) {
-				if (Vector3.Distance(pole.transform.position, transform.position) <= pole.GetComponent<SphereCollider>().radius + triggerCollider.radius) {
-					powerLine = gameObject.AddComponent<LineRenderer>();
-
-					Vector3 startpos = transform.position;
-					Vector3 endPos = pole.transform.position;
-					startpos.y += 3.9f;
-					endPos.y += 3.9f;
-
-					powerLine.SetPosition(0, startpos);
-					powerLine.SetPosition(1, endPos);
-					powerLine.startWidth = 0.05f;
-					powerLine.endWidth = 0.05f;
-					powerLine.enabled = true;
-
-					connectedPoles.Add(pole);
-					pole.GetComponent<Pole>().connectedPoles.Add(gameObject);
-				}
 			}
 		}
 	}
