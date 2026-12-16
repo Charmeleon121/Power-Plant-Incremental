@@ -142,7 +142,7 @@ public class BuildHandler : MonoBehaviour {
 			
 			heldObject.transform.rotation = Quaternion.Euler(
 				xRot,
-				yRot + amount,
+				yRot - amount,
 				zRot
 			);
 		}
