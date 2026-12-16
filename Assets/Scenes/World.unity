@@ -4193,6 +4193,7 @@ GameObject:
   - component: {fileID: 1326777006}
   - component: {fileID: 1326777008}
   - component: {fileID: 1326777009}
+  - component: {fileID: 1326777010}
   m_Layer: 0
   m_Name: EventSystem
   m_TagString: Untagged
@@ -4331,6 +4332,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildHandler
   heldObject: {fileID: 0}
   snapEnabled: 0
+--- !u!114 &1326777010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1326777002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abca2dd9d0cbee1bd94f478e0f8f5b8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PowerConnectionMonitor
+  connected: []
 --- !u!1 &1405278161
 GameObject:
   m_ObjectHideFlags: 0

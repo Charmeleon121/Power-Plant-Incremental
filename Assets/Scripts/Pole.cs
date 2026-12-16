@@ -3,9 +3,11 @@ using System.Linq;
 using UnityEngine;
 
 public class Pole : MonoBehaviour {
+	private PowerConnectionMonitor pcm;
+	
 	public bool isConnected;
 	public List<GameObject> generatorsInRange;
-	private GameObject connectedTo;
+	private GameObject[] connectedTo;
 
 	public SphereCollider triggerCollider;
 	private LineRenderer powerLine;
@@ -14,11 +16,16 @@ public class Pole : MonoBehaviour {
 
 	void Awake() {
 		generatorsInRange = new();
+		connectedTo = new GameObject[2];
 
 		triggerCollider = GetComponent<SphereCollider>();
 	}
 	
 	void Start() {
+		pcm = GameObject.Find("EventSystem").GetComponent<PowerConnectionMonitor>();
+		
+		isConnected = false;
+		
 		powerLine = gameObject.AddComponent<LineRenderer>();
 		powerLineMat = Resources.Load<Material>("Materials/Power Line");
 		powerLineActiveMat = Resources.Load<Material>("Materials/Active Power Line");
@@ -26,9 +33,11 @@ public class Pole : MonoBehaviour {
 		Vector3 pos = transform.position;
 		pos.y += 3.9f;
 		
+		powerLine.positionCount = 3;
 		powerLine.material = powerLineMat;
 		powerLine.SetPosition(0, pos);
 		powerLine.SetPosition(1, pos);
+		powerLine.SetPosition(2, pos);
 		powerLine.startWidth = 0.01f;
 		powerLine.endWidth = 0.01f;
 		
@@ -39,17 +48,14 @@ public class Pole : MonoBehaviour {
 	void Update() {
 		UpdateGeneratorList();
 		
-		// If the pole connected to this one is gone, redraw the line
-		if (connectedTo == null) {
+		if (!CompareTag("Collector")) {
 			DrawPowerLine();
-		} else {
-			isConnected = connectedTo.GetComponent<Pole>().isConnected;
-		}
-		
-		if (isConnected) {
-			powerLine.material = powerLineActiveMat;
-		} else {
-			powerLine.material = powerLineMat;
+			
+			if (isConnected) {
+				powerLine.material = powerLineActiveMat;
+			} else {
+				powerLine.material = powerLineMat;
+			}
 		}
 	}
 	
@@ -61,16 +67,12 @@ public class Pole : MonoBehaviour {
 		
 		List<GameObject> powerPoles = GameObject.FindGameObjectsWithTag("Power Pole").ToList();
 		powerPoles.Remove(gameObject);
+		powerPoles.Add(collector);
 		
-		Vector3 pos;
-		if (Vector3.Distance(transform.position, collector.transform.position) <= collector.GetComponent<Pole>().triggerCollider.radius * 2f) {
-			pos = collector.transform.position;
-			connectedTo = collector;
-			isConnected = true;
-		} else {
+		for (int i = 0; i < 2; ++i) {
 			GameObject closest = gameObject;
 			float minDist = 10000f;
-			
+		
 			foreach (GameObject pole in powerPoles) {
 				float dist = Vector3.Distance(transform.position, pole.transform.position);
 				
@@ -80,12 +82,71 @@ public class Pole : MonoBehaviour {
 				}
 			}
 			
-			pos = closest.transform.position;
-			connectedTo = closest;
+			connectedTo[i] = closest;
+			powerPoles.Remove(closest);
+			
+			if (powerPoles.Count == 0) {
+				connectedTo[1] = null;
+				break;
+			}
 		}
 		
+		/*
+		 * ! TODO: This needs fixing as it currently does not work to disconnect poles that
+		 * 			no longer have a path to the collector - perhaps try something where the
+		 *			poles are parented to the collector if they're close enough, then everything
+		 * 			parented to the collector is considered active?
+		 */
+		
+		if (connectedTo[0] != null) {
+			if (pcm.connected.Contains(connectedTo[0])) {
+				isConnected = true;
+				
+				if (!pcm.connected.Contains(gameObject)) {
+					pcm.connected.Add(gameObject);
+				}
+			} else {
+				isConnected = false;
+				
+				if (pcm.connected.Contains(gameObject)) {
+					pcm.connected.Remove(gameObject);
+				}
+			}
+		} else if (connectedTo[1] != null) {
+			if (pcm.connected.Contains(connectedTo[1])) {
+				isConnected = true;
+				
+				if (!pcm.connected.Contains(gameObject)) {
+					pcm.connected.Add(gameObject);
+				}
+			} else {
+				isConnected = false;
+				
+				if (pcm.connected.Contains(gameObject)) {
+					pcm.connected.Remove(gameObject);
+				}
+			}
+		}
+		
+		Vector3 pos = transform.position;
 		pos.y += 3.9f;
 		powerLine.SetPosition(1, pos);
+		
+		if (connectedTo[0] == null) {
+			pos = transform.position;
+		} else {
+			pos = connectedTo[0].transform.position;
+		}
+		pos.y += 3.9f;
+		powerLine.SetPosition(0, pos);
+		
+		if (connectedTo[1] == null) {
+			pos = transform.position;
+		} else {
+			pos = connectedTo[1].transform.position;
+		}
+		pos.y += 3.9f;
+		powerLine.SetPosition(2, pos);
 	}
 
 	/*
