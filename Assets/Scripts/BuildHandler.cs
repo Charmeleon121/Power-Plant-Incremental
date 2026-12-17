@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class BuildHandler : MonoBehaviour {
 	private Player playerScript;
+	private PoleHandler phScript;
 
 	private GameObject powerPolePrefab, powerPoleGhostPrefab, conveyorPrefab, conveyorGhostPrefab, manualGeneratorPrefab, manualGeneratorGhostPrefab, woodGeneratorPrefab, woodGeneratorGhostPrefab;
 	public GameObject heldObject;
@@ -12,6 +13,7 @@ public class BuildHandler : MonoBehaviour {
 
 	void Start() {
 		playerScript = GameObject.Find("Player").GetComponent<Player>();
+		phScript = GetComponent<PoleHandler>();
 
 		powerPolePrefab = Resources.Load<GameObject>("Prefabs/Power Pole");
 		powerPoleGhostPrefab = Resources.Load<GameObject>("Prefabs/Power Pole Ghost");
@@ -68,7 +70,6 @@ public class BuildHandler : MonoBehaviour {
 				ghostFloorLevel = 0.5f;
 				heldObject = Instantiate(conveyorGhostPrefab, playerLookPos, newRotation);
 				break;
-
 			case "Manual Generator":
 				ghostFloorLevel = 1.198f;
 				heldObject = Instantiate(manualGeneratorGhostPrefab, playerLookPos, newRotation);
@@ -95,6 +96,10 @@ public class BuildHandler : MonoBehaviour {
 				if (targetPrefab != null) {
 					Instantiate(targetPrefab, heldObject.transform.position, heldObject.transform.rotation);
 
+					if (targetPrefab == powerPolePrefab) {
+						phScript.ResetPoleNetwork();
+					}
+
 					playerScript.inBuildMode = false;
 					Destroy(heldObject);
 					heldObject = null;
@@ -109,8 +114,14 @@ public class BuildHandler : MonoBehaviour {
 	 */
 	public void PickUp(GameObject targetObject) {
 		switch (targetObject.tag) {
-			case "Generator":
 			case "Power Pole":
+				phScript.ResetPoleNetwork();
+
+				EnterBuildMode(targetObject.name.Replace("(Clone)", ""), targetObject.transform.rotation);
+				Destroy(targetObject);
+
+				break;
+			case "Generator":
 			case "Belt":
 				EnterBuildMode(targetObject.name.Replace("(Clone)", ""), targetObject.transform.rotation);
 				Destroy(targetObject);

@@ -4341,10 +4341,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1326777002}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: abca2dd9d0cbee1bd94f478e0f8f5b8e, type: 3}
+  m_Script: {fileID: 11500000, guid: 59be3721fefd1344f91c44ad65d21ea4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PowerConnectionMonitor
-  connected: []
+  m_EditorClassIdentifier: Assembly-CSharp::PoleHandler
 --- !u!1 &1405278161
 GameObject:
   m_ObjectHideFlags: 0
